@@ -1,0 +1,68 @@
+/* ==========================================================================
+   BlockHost - Design Tokens & Base Styles (Charcoal Gray & Teal Theme)
+   Autor: Daniel Krejčí
+   ========================================================================== */
+
+:root {
+  /* Neutral Charcoal & Graphite Grays */
+  --bg-primary: #111113;
+  --bg-secondary: #18181b;
+  --bg-card: #202024;
+  --bg-card-hover: #28282e;
+  --bg-input: #141417;
+
+  --border-color: #2e2e34;
+  --border-light: #43434c;
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  /* Crisp Teal Primary Accent */
+  --accent-primary: #0f766e;
+  --accent-primary-hover: #14b8a6;
+  --accent-primary-bright: #2dd4bf;
+  --accent-primary-soft: rgba(20, 184, 166, 0.14);
+  --accent-primary-glow: rgba(20, 184, 166, 0.25);
+
+  /* Semantic Status Colors */
+  --accent-amber: #f59e0b;
+  --accent-amber-soft: rgba(245, 158, 11, 0.14);
+  --accent-amber-glow: rgba(245, 158, 11, 0.25);
+
+  --accent-red: #dc2626;
+  --accent-red-hover: #b91c1c;
+  --accent-red-glow: rgba(220, 38, 38, 0.25);
+
+  /* Aliases used across views */
+  --accent-green: var(--accent-primary-bright);
+  --accent-green-hover: var(--accent-primary-hover);
+  --accent-green-glow: var(--accent-primary-glow);
+  --accent-blue: #38bdf8;
+  --accent-blue-hover: #0ea5e9;
+  --accent-purple: var(--accent-primary-bright);
+  --accent-purple-glow: var(--accent-primary-glow);
+
+  --sidebar-width: 270px;
+  --header-height: 70px;
+  --border-radius: 12px;
+  --transition-fast: 0.2s ease;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.55), 0 8px 10px -6px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.5;
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+}

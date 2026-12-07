@@ -1,0 +1,235 @@
+/* ==========================================================================
+   BlockHost - Responsive Breakpoints (Loaded last so overrides always win)
+   3 Breakpoints: 1200px (Compact Laptop), 820px (Tablet), 600px (Mobile)
+   ========================================================================== */
+
+/* Breakpoint 1: Compact Laptop & Tablet Landscape (<= 1200px) */
+@media (max-width: 1200px) {
+  :root {
+    --sidebar-width: 240px;
+  }
+
+  .app-header {
+    padding: 10px 20px;
+  }
+
+  .header-meta {
+    display: none;
+  }
+
+  .two-col-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .content-area {
+    padding: 22px;
+  }
+}
+
+/* Breakpoint 2: Tablet Portrait (<= 820px) */
+@media (max-width: 820px) {
+  .sidebar {
+    width: 270px;
+    max-width: 85vw;
+    transform: translateX(-100%);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .main-wrapper {
+    margin-left: 0;
+  }
+
+  .mobile-nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .event-alert-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+
+  .event-banner-content {
+    flex-wrap: wrap;
+  }
+
+  .content-area {
+    padding: 18px 16px;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profiles-grid {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  /* Responsive Card-Style Tables (Scheduler, Players, Backups) */
+  .schedule-table-wrap {
+    overflow-x: visible;
+  }
+
+  table,
+  thead,
+  tbody,
+  tr,
+  td {
+    display: block;
+    width: 100%;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  tbody tr {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  tbody tr:hover td {
+    background-color: transparent;
+  }
+
+  tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(46, 46, 52, 0.65);
+    text-align: right;
+    word-break: break-word;
+  }
+
+  tbody td:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+
+  tbody td:first-child {
+    padding-top: 2px;
+  }
+
+  tbody td::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  tbody td[colspan] {
+    justify-content: center;
+    text-align: center;
+    padding: 16px 8px;
+  }
+
+  tbody td[colspan]::before {
+    display: none;
+  }
+
+  .day-badges-wrap {
+    justify-content: flex-end;
+  }
+
+  .table-actions {
+    white-space: normal;
+  }
+
+  .table-actions-group {
+    justify-content: flex-end;
+  }
+}
+
+/* Breakpoint 3: Mobile Phone (<= 600px) */
+@media (max-width: 600px) {
+  .app-header {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .header-left {
+    gap: 12px;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .header-actions .btn {
+    flex: 1;
+    justify-content: center;
+    padding: 7px 8px;
+    font-size: 0.78rem;
+  }
+
+  .stats-grid,
+  .profiles-grid,
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .section-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .terminal-window {
+    height: 400px;
+  }
+
+  .terminal-input-bar {
+    padding: 8px 10px;
+  }
+
+  .terminal-input {
+    min-width: 0;
+  }
+
+  .modal-content {
+    width: 95%;
+  }
+
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .toast {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+  }
+}
