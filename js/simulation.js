@@ -84,21 +84,44 @@ function checkScheduledRules() {
     if (srv.activeEvent || !Array.isArray(srv.schedules)) return;
 
     srv.schedules.forEach(rule => {
-      if (!rule.enabled || rule.time !== timeStr || !rule.days.includes(dayLabel)) return;
+      if (!rule.enabled || !rule.days.includes(dayLabel)) return;
 
-      const runId = `${srv.id}:${rule.id}`;
-      if (lastScheduleRun[runId] === minuteKey) return;
-      lastScheduleRun[runId] = minuteKey;
+      // Start time trigger
+      if (rule.time === timeStr) {
+        const runId = `${srv.id}:${rule.id}:start`;
+        if (lastScheduleRun[runId] === minuteKey) return;
+        lastScheduleRun[runId] = minuteKey;
 
-      const targetProfile = appState.profiles.find(p => p.id === rule.targetProfileId);
-      if (!targetProfile || srv.activeProfileId === targetProfile.id) return;
+        const targetProfile = appState.profiles.find(p => p.id === rule.targetProfileId);
+        if (!targetProfile || srv.activeProfileId === targetProfile.id) return;
 
-      srv.activeProfileId = targetProfile.id;
-      addLog('SYSTEM', `[BlockHost Scheduler] Pravidlo "${rule.name}" přepnulo profil na ${targetProfile.name}.`, srv);
-      saveState();
+        rule.previousProfileId = srv.activeProfileId;
+        srv.activeProfileId = targetProfile.id;
+        addLog('SYSTEM', `[BlockHost Scheduler] Pravidlo "${rule.name}" přepnulo profil na ${targetProfile.name}.`, srv);
+        saveState();
 
-      if (srv.id === appState.activeServerId) renderAllViews();
-      showToast(`Plánovač (${srv.config.serverName}): profil přepnut na ${targetProfile.name}.`);
+        if (srv.id === appState.activeServerId) renderAllViews();
+        showToast(`Plánovač (${srv.config.serverName}): profil přepnut na ${targetProfile.name}.`);
+      }
+
+      // Optional stop time trigger (reverts to previous profile)
+      if (rule.endTime && rule.endTime === timeStr) {
+        const endRunId = `${srv.id}:${rule.id}:end`;
+        if (lastScheduleRun[endRunId] === minuteKey) return;
+        lastScheduleRun[endRunId] = minuteKey;
+
+        const revertId = rule.previousProfileId || 'standard';
+        const revertProfile = appState.profiles.find(p => p.id === revertId);
+        if (!revertProfile || srv.activeProfileId === revertProfile.id) return;
+
+        srv.activeProfileId = revertProfile.id;
+        delete rule.previousProfileId;
+        addLog('SYSTEM', `[BlockHost Scheduler] Pravidlo "${rule.name}" skončilo – profil vrácen na ${revertProfile.name}.`, srv);
+        saveState();
+
+        if (srv.id === appState.activeServerId) renderAllViews();
+        showToast(`Plánovač (${srv.config.serverName}): pravidlo "${rule.name}" skončilo, vráceno na ${revertProfile.name}.`);
+      }
     });
   });
 }

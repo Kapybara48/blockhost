@@ -288,6 +288,85 @@
   font-size: 0.95rem;
 }
 
+/* File Manager */
+.files-toolbar {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.files-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.breadcrumb-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.breadcrumb-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+
+.breadcrumb-btn.active {
+  color: var(--accent-primary-bright);
+  background: var(--accent-primary-soft);
+}
+
+.breadcrumb-sep {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.file-name-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+
+.file-name-btn:hover:not(.static) {
+  color: var(--accent-primary-bright);
+}
+
+.file-name-btn.static {
+  cursor: default;
+  color: var(--text-secondary);
+}
+
+.modal-lg {
+  max-width: 680px;
+}
+
+.file-editor-textarea {
+  min-height: 300px;
+  font-family: 'Consolas', 'Fira Code', monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
 /* Empty Server State (New Accounts with 0 Servers) */
 .empty-server-state {
   max-width: 560px;

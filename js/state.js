@@ -41,6 +41,47 @@ const DEFAULT_PROFILES = [
   }
 ];
 
+function createDefaultServerFiles(cfg) {
+  const port = cfg ? cfg.port : 25565;
+  const motd = cfg ? cfg.motd : 'Vítejte na BlockHost Minecraft Serveru!';
+  const today = new Date().toISOString().replace('T', ' ').substring(0, 16);
+
+  return [
+    { id: 'f-world', path: '/', name: 'world', type: 'folder', modified: today },
+    { id: 'f-plugins', path: '/', name: 'plugins', type: 'folder', modified: today },
+    { id: 'f-logs', path: '/', name: 'logs', type: 'folder', modified: today },
+    {
+      id: 'f-props', path: '/', name: 'server.properties', type: 'file', modified: today,
+      content: `# Minecraft server properties\nmotd=${motd}\nserver-port=${port}\ngamemode=survival\ndifficulty=normal\nmax-players=40\npvp=true\n`
+    },
+    {
+      id: 'f-eula', path: '/', name: 'eula.txt', type: 'file', modified: today,
+      content: '# By changing the setting below to TRUE you are indicating your agreement to our EULA.\neula=true\n'
+    },
+    {
+      id: 'f-bukkit', path: '/', name: 'bukkit.yml', type: 'file', modified: today,
+      content: 'settings:\n  allow-end: true\n  warn-on-overload: true\n  connection-throttle: 4000\nspawn-limits:\n  monsters: 70\n  animals: 10\n'
+    },
+    {
+      id: 'f-ops', path: '/', name: 'ops.json', type: 'file', modified: today,
+      content: '[\n  {\n    "name": "DanKrejci",\n    "level": 4,\n    "bypassesPlayerLimit": true\n  }\n]\n'
+    },
+    { id: 'f-pl-ess', path: '/plugins', name: 'EssentialsX-2.20.1.jar', type: 'file', size: '3.4 MB', modified: today },
+    { id: 'f-pl-lp', path: '/plugins', name: 'LuckPerms-5.4.jar', type: 'file', size: '1.8 MB', modified: today },
+    { id: 'f-pl-we', path: '/plugins', name: 'WorldEdit-7.3.0.jar', type: 'file', size: '5.1 MB', modified: today },
+    {
+      id: 'f-pl-cfg', path: '/plugins', name: 'essentials-config.yml', type: 'file', modified: today,
+      content: '# EssentialsX Configuration\nops-name-color: "c"\nnickname-prefix: "~"\nteleport-cooldown: 3\nstarting-balance: 100\n'
+    },
+    { id: 'f-w-dat', path: '/world', name: 'level.dat', type: 'file', size: '42.6 KB', modified: today },
+    { id: 'f-w-lock', path: '/world', name: 'session.lock', type: 'file', size: '8 B', modified: today },
+    {
+      id: 'f-log-latest', path: '/logs', name: 'latest.log', type: 'file', modified: today,
+      content: `[11:58:12] [INFO]: Starting Minecraft server version 1.20.4\n[11:58:15] [INFO]: Loading properties and world chunks...\n[11:58:22] [INFO]: Done (7.21s)! For help, type "help"\n`
+    }
+  ];
+}
+
 function createDefaultPrimaryServer() {
   return {
     id: 'srv-default',
@@ -59,6 +100,7 @@ function createDefaultPrimaryServer() {
         name: 'Noční útlum',
         days: ['Po', 'Út', 'St', 'Čt', 'Pá'],
         time: '01:00',
+        endTime: '07:00',
         targetProfileId: 'eco',
         enabled: true
       },
@@ -67,6 +109,7 @@ function createDefaultPrimaryServer() {
         name: 'Odpolední špička',
         days: ['Po', 'Út', 'St', 'Čt', 'Pá'],
         time: '14:30',
+        endTime: '22:00',
         targetProfileId: 'standard',
         enabled: true
       },
@@ -75,6 +118,7 @@ function createDefaultPrimaryServer() {
         name: 'Víkendový boost',
         days: ['So', 'Ne'],
         time: '10:00',
+        endTime: '23:00',
         targetProfileId: 'pro',
         enabled: true
       }
@@ -113,6 +157,7 @@ function createDefaultPrimaryServer() {
       { id: 'bk-2', name: 'Pred-Aktualizaci-Paper', date: '2026-10-05 18:30', size: '415 MB', type: 'Manuální' },
       { id: 'bk-3', name: 'Tydenni-Archiv-Full', date: '2026-10-01 02:00', size: '610 MB', type: 'Automatická' }
     ],
+    files: createDefaultServerFiles({ port: 25565, motd: 'Vítejte na BlockHost Minecraft Serveru!' }),
     logs: [
       { time: '11:58:12', level: 'INFO', text: '[Server] Starting Minecraft server version 1.20.4' },
       { time: '11:58:15', level: 'INFO', text: '[Server] Loading properties and world chunks...' },
@@ -158,6 +203,7 @@ function createNewServerObject({ name, core, profileId, gamemode, difficulty, ma
       whitelist: false
     },
     backups: [],
+    files: createDefaultServerFiles({ port, motd: `Vítejte na serveru ${name}!` }),
     logs: [
       { time: nowTime, level: 'SYSTEM', text: `[BlockHost] Vytvořen nový server "${name}" (${core}, port ${port})` },
       { time: nowTime, level: 'INFO', text: `[BlockHost] Přiřazený výkonový profil: ${profile.name} (${profile.ram} GB RAM, ${profile.vcpu} vCPU)` },

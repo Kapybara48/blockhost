@@ -227,12 +227,27 @@
   }
 
   .public-container {
-    padding: 0 16px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .public-nav-inner {
+    padding: 12px 16px;
+    gap: 12px;
   }
 
   .hero-section,
   .public-section {
-    padding: 40px 0;
+    padding: 36px 0;
+  }
+
+  .hero-preview-body {
+    padding: 14px;
+  }
+
+  .preview-console {
+    padding: 12px;
+    font-size: 0.74rem;
   }
 
   .header-actions {

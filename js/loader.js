@@ -9,6 +9,7 @@ const PANEL_VIEWS = [
   'views/scheduler.html',
   'views/players.html',
   'views/config.html',
+  'views/files.html',
   'views/backups.html',
   'views/console.html',
   'views/billing.html'

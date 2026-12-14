@@ -137,10 +137,19 @@
         <label class="form-label" for="sch-rule-profile">Přepnout na profil</label>
         <select class="form-control" id="sch-rule-profile"></select>
       </div>
-      <div class="form-group">
-        <label class="form-label" for="sch-rule-time">Čas aktivace (HH:MM)</label>
-        <input type="time" class="form-control" id="sch-rule-time" value="01:00">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="sch-rule-time">Čas aktivace (HH:MM)</label>
+          <input type="time" class="form-control" id="sch-rule-time" value="01:00">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sch-rule-end-time">Čas ukončení (volitelné)</label>
+          <input type="time" class="form-control" id="sch-rule-end-time">
+        </div>
       </div>
+      <p class="form-hint" style="margin-top: -10px; margin-bottom: 16px;">
+        Pokud vyplníte čas ukončení, server se v daný čas automaticky vrátí k původnímu profilu.
+      </p>
       <div class="form-group">
         <label class="form-label">Dny v týdnu</label>
         <div class="day-picker">
@@ -216,6 +225,44 @@
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="closeModal('modal-restore-backup')">Zrušit</button>
       <button class="btn btn-danger" id="btn-confirm-restore">Obnovit a restartovat server</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Edit File -->
+<div class="modal-overlay" id="modal-edit-file">
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <div class="modal-title" id="edit-file-title">Úprava souboru</div>
+      <button class="modal-close" onclick="closeModal('modal-edit-file')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <textarea class="form-control file-editor-textarea" id="edit-file-content" spellcheck="false"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-file')">Zrušit</button>
+      <button class="btn btn-primary" id="btn-save-file">Uložit soubor</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create File / Folder -->
+<div class="modal-overlay" id="modal-create-file">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="create-file-title">Vytvořit nový soubor</div>
+      <button class="modal-close" onclick="closeModal('modal-create-file')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="create-file-type" value="file">
+      <div class="form-group">
+        <label class="form-label" for="create-file-name">Název</label>
+        <input type="text" class="form-control" id="create-file-name" placeholder="např. motd.txt">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-create-file')">Zrušit</button>
+      <button class="btn btn-primary" id="btn-confirm-create-file">Vytvořit</button>
     </div>
   </div>
 </div>

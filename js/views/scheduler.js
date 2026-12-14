@@ -16,12 +16,15 @@ function renderScheduler() {
   state.schedules.forEach(item => {
     const profile = state.profiles.find(p => p.id === item.targetProfileId) || { name: item.targetProfileId };
     const tr = document.createElement('tr');
+    const timeDisplay = item.endTime
+      ? `${escapeHtml(item.time)} – ${escapeHtml(item.endTime)}`
+      : `${escapeHtml(item.time)} <span style="color: var(--text-muted); font-weight: 400;">(trvale)</span>`;
     tr.innerHTML = `
       <td data-label="Název pravidla"><strong>${escapeHtml(item.name)}</strong></td>
       <td data-label="Dny v týdnu">
         <div class="day-badges-wrap">${item.days.map(d => `<span class="day-badge">${escapeHtml(d)}</span>`).join(' ')}</div>
       </td>
-      <td data-label="Čas aktivace"><strong>${escapeHtml(item.time)}</strong></td>
+      <td data-label="Čas (od – do)"><strong>${timeDisplay}</strong></td>
       <td data-label="Cílový profil"><span style="color: var(--accent-green); font-weight: 600;">${escapeHtml(profile.name)}</span></td>
       <td data-label="Stav">
         <label class="toggle-inline">

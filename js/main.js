@@ -71,7 +71,7 @@ function setupNavigation() {
 }
 
 function switchView(viewId, persist = true) {
-  const validViews = ['dashboard', 'profiles', 'scheduler', 'players', 'config', 'backups', 'console', 'billing'];
+  const validViews = ['dashboard', 'profiles', 'scheduler', 'players', 'config', 'files', 'backups', 'console', 'billing'];
   const targetView = validViews.includes(viewId) ? viewId : 'dashboard';
   const hasServers = appState.servers.length > 0;
   const showEmpty = !hasServers && targetView !== 'billing';
@@ -98,6 +98,7 @@ function switchView(viewId, persist = true) {
   }
 
   if (!showEmpty && targetView === 'console') scrollConsoleToBottom();
+  if (!showEmpty && targetView === 'files') renderFiles();
   if (targetView === 'billing') renderBilling();
 }
 
@@ -151,6 +152,7 @@ function switchServer(serverId) {
   if (!target) return;
 
   appState.activeServerId = target.id;
+  if (typeof currentFilePath !== 'undefined') currentFilePath = '/';
   saveState();
   renderAllViews();
   updateRawConfigPreview();
@@ -179,6 +181,7 @@ function renderAllViews() {
   renderScheduler();
   renderPlayers();
   renderConfigForm();
+  renderFiles();
   renderBackups();
   renderConsoleLogs();
   renderBilling();
@@ -372,9 +375,11 @@ function setupEventListeners() {
     });
   });
 
-  // Backups
+  // Backups & Files
   document.getElementById('btn-create-backup').addEventListener('click', createBackup);
   document.getElementById('btn-confirm-restore').addEventListener('click', executeRestoreBackup);
+  document.getElementById('btn-save-file').addEventListener('click', saveEditedFile);
+  document.getElementById('btn-confirm-create-file').addEventListener('click', confirmCreateFile);
 
   // Console Form
   const consoleForm = document.getElementById('console-form');
@@ -410,10 +415,16 @@ function setupEventListeners() {
     const name = document.getElementById('sch-rule-name').value.trim();
     const targetProfileId = document.getElementById('sch-rule-profile').value;
     const time = document.getElementById('sch-rule-time').value;
+    const endTime = document.getElementById('sch-rule-end-time').value || null;
     const checkedDays = Array.from(document.querySelectorAll('input[name="sch-day"]:checked')).map(cb => cb.value);
 
-    if (!name || checkedDays.length === 0) {
-      showToast('Vyplňte prosím název pravidla a vyberte alespoň jeden den.', 'error');
+    if (!name || !time || checkedDays.length === 0) {
+      showToast('Vyplňte název pravidla, čas aktivace a vyberte alespoň jeden den.', 'error');
+      return;
+    }
+
+    if (endTime && endTime === time) {
+      showToast('Čas ukončení nemůže být stejný jako čas aktivace.', 'error');
       return;
     }
 
@@ -422,10 +433,13 @@ function setupEventListeners() {
       name,
       days: checkedDays,
       time,
+      endTime,
       targetProfileId,
       enabled: true
     });
 
+    document.getElementById('sch-rule-name').value = '';
+    document.getElementById('sch-rule-end-time').value = '';
     saveState();
     closeModal('modal-add-schedule');
     renderScheduler();
