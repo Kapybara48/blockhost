@@ -3,56 +3,318 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BlockHost – Správa Minecraft Serverů</title>
+  <title>BlockHost – Cloudový Minecraft Hosting na kredity</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-
-  <!-- Modular Stylesheets -->
-  <link rel="stylesheet" href="css/variables.css?v=6">
-  <link rel="stylesheet" href="css/layout.css?v=6">
-  <link rel="stylesheet" href="css/components.css?v=6">
-  <link rel="stylesheet" href="css/views.css?v=6">
-  <link rel="stylesheet" href="css/responsive.css?v=6">
+  <link rel="stylesheet" href="css/variables.css?v=8">
+  <link rel="stylesheet" href="css/components.css?v=8">
+  <link rel="stylesheet" href="css/views.css?v=8">
+  <link rel="stylesheet" href="css/pages.css?v=8">
+  <link rel="stylesheet" href="css/responsive.css?v=8">
 </head>
-<body>
+<body class="public-body">
 
-  <!-- Sidebar Mount -->
-  <div id="sidebar-mount"></div>
+  <!-- Top Navigation -->
+  <header class="public-nav">
+    <div class="public-container public-nav-inner">
+      <a href="index.html" class="brand-inline">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>BlockHost</h1>
+          <span>Cloud Game Hosting</span>
+        </div>
+      </a>
 
-  <!-- Main Content Wrapper -->
-  <div class="main-wrapper">
-    <!-- Header & Event Banner Mount -->
-    <div id="header-mount"></div>
+      <nav class="public-links">
+        <a href="#funkce">Funkce</a>
+        <a href="#kredity">Ceník &amp; Kredity</a>
+        <a href="#jak-to-funguje">Jak to funguje</a>
+      </nav>
 
-    <!-- Views Mount -->
-    <main class="content-area" id="content-area"></main>
-  </div>
+      <div class="public-nav-actions" id="landing-nav-actions">
+        <a href="login.html" class="btn btn-secondary btn-sm">Přihlásit se</a>
+        <a href="login.html?tab=register" class="btn btn-primary btn-sm">Spustit server</a>
+      </div>
+    </div>
+  </header>
 
-  <!-- Modals Mount -->
-  <div id="modals-mount"></div>
+  <!-- Hero Section -->
+  <main>
+    <section class="hero-section">
+      <div class="public-container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-pill">
+            <span class="inline-dot" style="color: var(--accent-primary-bright);"></span>
+            EU-Central Praha · 99,98 % dostupnost · NVMe SSD
+          </div>
+          <h1>Minecraft servery, kde platíte jen za to, co skutečně běží.</h1>
+          <p class="hero-subtitle">
+            Dobijte si kredity a provozujte jeden nebo více Minecraft serverů bez měsíčních závazků.
+            Přepínejte výkonové profily na kliknutí, automatizujte noční útlum a ovládejte vše z moderního webového panelu.
+          </p>
+          <div class="hero-cta">
+            <a href="login.html?tab=register" class="btn btn-primary btn-lg">Vytvořit účet (+150 kr bonus)</a>
+            <a href="login.html" class="btn btn-secondary btn-lg">Otevřít demo panel</a>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <strong>0,25 kr / hod</strong>
+              <span>Nejlevnější Eco profil</span>
+            </div>
+            <div>
+              <strong>&lt; 15 ms</strong>
+              <span>Ping v ČR a SR</span>
+            </div>
+            <div>
+              <strong>DDoS</strong>
+              <span>Ochrana v ceně</span>
+            </div>
+          </div>
+        </div>
 
-  <!-- Floating Toast Notifications Container -->
-  <div class="toast-container" id="toast-container"></div>
+        <!-- Live-looking Dashboard Preview Card -->
+        <div class="hero-preview card">
+          <div class="hero-preview-bar">
+            <div class="terminal-controls">
+              <span class="terminal-dot" style="background-color: var(--accent-red);"></span>
+              <span class="terminal-dot" style="background-color: var(--accent-amber);"></span>
+              <span class="terminal-dot" style="background-color: var(--accent-primary-bright);"></span>
+            </div>
+            <span>panel.blockhost.cz</span>
+            <span class="status-indicator online" style="padding: 3px 10px; font-size: 0.7rem;">
+              <span class="status-dot"></span> ONLINE
+            </span>
+          </div>
+          <div class="hero-preview-body">
+            <div class="preview-stat-row">
+              <div class="preview-stat">
+                <span>CPU</span>
+                <strong>24 %</strong>
+                <div class="progress-track"><div class="progress-bar" style="width: 24%;"></div></div>
+              </div>
+              <div class="preview-stat">
+                <span>RAM</span>
+                <strong>3.2 / 6 GB</strong>
+                <div class="progress-track"><div class="progress-bar" style="width: 53%;"></div></div>
+              </div>
+              <div class="preview-stat">
+                <span>TPS</span>
+                <strong class="text-accent">20.0</strong>
+                <div class="progress-track"><div class="progress-bar" style="width: 100%;"></div></div>
+              </div>
+            </div>
+            <div class="preview-console">
+              <div><span class="log-system">[BlockHost]</span> Profil: Standard Community (0,65 kr/hod)</div>
+              <div><span class="log-info">[Server]</span> Done (4.12s)! For help, type "help"</div>
+              <div><span class="log-chat">&lt;DanKrejci&gt;</span> Server běží naprosto plynule!</div>
+              <div><span class="log-system">[Wallet]</span> Zůstatek: 250,00 kreditů (~384 hod provozu)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <!-- Core -->
-  <script src="js/state.js?v=3"></script>
-  <script src="js/utils.js?v=3"></script>
+    <!-- Features Section -->
+    <section class="public-section" id="funkce">
+      <div class="public-container">
+        <div class="public-section-head">
+          <h2>Vše pro správu komunitního serveru na jednom místě</h2>
+          <p>Navrženo pro rychlost, přehlednost a maximální kontrolu nad náklady.</p>
+        </div>
 
-  <!-- UI Components -->
-  <script src="js/components/sidebar.js?v=3"></script>
-  <script src="js/components/header.js?v=3"></script>
-  <script src="js/components/modals.js?v=3"></script>
+        <div class="features-grid">
+          <article class="card feature-card">
+            <div class="stat-card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <h3>Dynamické výkonové profily</h3>
+            <p>Přepínejte mezi Eco, Standard, Pro a Ultra bez reinstalace. Zaplaťte vyšší výkon jen když pořádáte turnaj.</p>
+          </article>
 
-  <!-- Views -->
-  <script src="js/views/dashboard.js?v=3"></script>
-  <script src="js/views/profiles.js?v=3"></script>
-  <script src="js/views/scheduler.js?v=3"></script>
-  <script src="js/views/players.js?v=3"></script>
-  <script src="js/views/config.js?v=3"></script>
-  <script src="js/views/backups.js?v=3"></script>
-  <script src="js/views/console.js?v=3"></script>
+          <article class="card feature-card">
+            <div class="stat-card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+            </div>
+            <h3>Férové účtování v kreditech</h3>
+            <p>Kredity nikdy nepropadají. Když server zastavíte, neplatíte ani haléř. Přehledná peněženka i historie transakcí.</p>
+          </article>
 
-  <!-- Simulation & App Bootstrap -->
-  <script src="js/simulation.js?v=3"></script>
-  <script src="js/main.js?v=3"></script>
+          <article class="card feature-card">
+            <div class="stat-card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <h3>Automatický plánovač &amp; Eventy</h3>
+            <p>Nastavte si noční útlum spotřeby nebo jednorázový Event Booster, který po skončení vrátí profil zpět.</p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="stat-card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            </div>
+            <h3>Živá webová RCON konzole</h3>
+            <p>Sledujte logy v reálném čase, posílejte příkazy, spravujte OP práva, whitelist i banlist z prohlížeče.</p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="stat-card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline></svg>
+            </div>
+            <h3>Zálohy a obnova na kliknutí</h3>
+            <p>Vytvářejte manuální i automatické zálohy světů, stahujte archivy a obnovujte server jedním kliknutím.</p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="stat-card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+            </div>
+            <h3>Více serverů pod jedním účtem</h3>
+            <p>Vytvářejte neomezený počet serverů (Paper, Purpur, Fabric, Vanilla) a přepínejte mezi nimi z jedné peněženky.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Credit Pricing Section -->
+    <section class="public-section public-section-alt" id="kredity">
+      <div class="public-container">
+        <div class="public-section-head">
+          <h2>Jednoduchý ceník na kredity</h2>
+          <p>1 kredit = 1 Kč. Dobijte si kredit kdykoli a čerpejte jej podle zvoleného profilu serveru.</p>
+        </div>
+
+        <div class="profiles-grid">
+          <div class="profile-card">
+            <div class="profile-header">
+              <h3 class="profile-name">Eco Starter</h3>
+              <p class="profile-desc">Úsporný režim pro noční provoz a menší světy.</p>
+            </div>
+            <div class="profile-price">
+              <span class="price-amount">0,25 kr</span>
+              <span class="price-unit">/ hodina</span>
+            </div>
+            <ul class="profile-specs">
+              <li><strong>2 GB</strong> DDR5 RAM</li>
+              <li><strong>1 vCPU</strong> Ryzen 9</li>
+              <li>NVMe SSD &amp; DDoS ochrana</li>
+            </ul>
+            <a href="login.html?tab=register" class="btn btn-secondary btn-block">Vyzkoušet zdarma</a>
+          </div>
+
+          <div class="profile-card active-profile">
+            <span class="active-profile-badge">Doporučeno</span>
+            <div class="profile-header">
+              <h3 class="profile-name">Standard Community</h3>
+              <p class="profile-desc">Ideální pro SMP servery s kamarády a pluginy.</p>
+            </div>
+            <div class="profile-price">
+              <span class="price-amount">0,65 kr</span>
+              <span class="price-unit">/ hodina</span>
+            </div>
+            <ul class="profile-specs">
+              <li><strong>6 GB</strong> DDR5 RAM</li>
+              <li><strong>2 vCPU</strong> Ryzen 9</li>
+              <li>Automatické zálohy &amp; plánovač</li>
+            </ul>
+            <a href="login.html?tab=register" class="btn btn-primary btn-block">Začít se Standard</a>
+          </div>
+
+          <div class="profile-card">
+            <div class="profile-header">
+              <h3 class="profile-name">Pro Guild</h3>
+              <p class="profile-desc">Vysoký výkon pro větší komunity a modpacky.</p>
+            </div>
+            <div class="profile-price">
+              <span class="price-amount">1,20 kr</span>
+              <span class="price-unit">/ hodina</span>
+            </div>
+            <ul class="profile-specs">
+              <li><strong>10 GB</strong> DDR5 RAM</li>
+              <li><strong>4 vCPU</strong> Ryzen 9</li>
+              <li>Prioritní podpora 24/7</li>
+            </ul>
+            <a href="login.html?tab=register" class="btn btn-secondary btn-block">Zvolit Pro</a>
+          </div>
+
+          <div class="profile-card">
+            <div class="profile-header">
+              <h3 class="profile-name">Ultra Event</h3>
+              <p class="profile-desc">Maximální výkon pro turnaje, minihry a streamy.</p>
+            </div>
+            <div class="profile-price">
+              <span class="price-amount">2,20 kr</span>
+              <span class="price-unit">/ hodina</span>
+            </div>
+            <ul class="profile-specs">
+              <li><strong>16 GB</strong> DDR5 RAM</li>
+              <li><strong>6 vCPU</strong> Ryzen 9</li>
+              <li>Dedikované vlákna bez lagů</li>
+            </ul>
+            <a href="login.html?tab=register" class="btn btn-secondary btn-block">Zvolit Ultra</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="public-section" id="jak-to-funguje">
+      <div class="public-container">
+        <div class="public-section-head">
+          <h2>Jak začít během 60 sekund</h2>
+          <p>Tři jednoduché kroky od registrace ke spuštěnému serveru.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="card step-card">
+            <span class="step-num">01</span>
+            <h3>Vytvořte si účet</h3>
+            <p>Zaregistrujte se zdarma a získejte uvítací kredit pro okamžité otestování hostingu.</p>
+          </div>
+          <div class="card step-card">
+            <span class="step-num">02</span>
+            <h3>Dobijte kredity</h3>
+            <p>Vyberte si balíček kreditů podle potřeby — větší balíčky obsahují bonusové kredity zdarma.</p>
+          </div>
+          <div class="card step-card">
+            <span class="step-num">03</span>
+            <h3>Spusťte server</h3>
+            <p>Zvolte verzi (Paper, Purpur, Fabric, Vanilla), profil a během pár sekund můžete hrát.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Production Footer -->
+  <footer class="public-footer">
+    <div class="public-container public-footer-inner">
+      <div>
+        <strong>BlockHost Cloud</strong>
+        <p>© 2026 BlockHost s.r.o. · Infrastruktura v Praze (EU-Central)</p>
+      </div>
+      <div class="public-footer-links">
+        <a href="login.html">Klientský panel</a>
+        <a href="#kredity">Ceník kreditů</a>
+        <a href="#funkce">Funkce</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/auth.js?v=7"></script>
+  <script>
+    // If user is already signed in, show quick "Přejít do panelu" button in navbar
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = getCurrentUser();
+      const navActions = document.getElementById('landing-nav-actions');
+      if (user && navActions) {
+        navActions.innerHTML = `
+          <a href="panel.html" class="btn btn-primary btn-sm">Otevřít panel (${user.name})</a>
+        `;
+      }
+    });
+  </script>
 </body>
 </html>

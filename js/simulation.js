@@ -1,10 +1,19 @@
 /**
- * BlockHost - Server Lifecycle Controls & Telemetry Simulation
+ * BlockHost - Server Lifecycle Controls, Scheduler & Live Telemetry Ticker
  */
+
+const CZECH_DAYS = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
+const lastScheduleRun = {};
+let ticksSinceSave = 0;
 
 function startServer() {
   const targetServer = getActiveServer();
-  if (targetServer.serverStatus === 'online' || targetServer.serverStatus === 'restarting') return;
+  if (!targetServer || targetServer.serverStatus === 'online' || targetServer.serverStatus === 'restarting') return;
+
+  if (appState.credits <= 0) {
+    showToast('Nedostatek kreditů! Dobijte si kredity v sekci Kredity & Peněženka.', 'error');
+    return;
+  }
 
   targetServer.serverStatus = 'restarting';
   saveState();
@@ -16,7 +25,7 @@ function startServer() {
   setTimeout(() => {
     targetServer.serverStatus = 'online';
     targetServer.uptimeSeconds = 0;
-    addLog('INFO', `[Server] Minecraft server loaded chunks and opened network socket (${targetServer.config.port})`, targetServer);
+    addLog('INFO', `[Server] Minecraft server loaded chunks and opened port ${targetServer.config.port}`, targetServer);
     addLog('INFO', `[Server] BlockHost profile: ${targetServer.activeProfileId.toUpperCase()}`, targetServer);
     saveState();
     renderAllViews();
@@ -26,7 +35,7 @@ function startServer() {
 
 function stopServer() {
   const targetServer = getActiveServer();
-  if (targetServer.serverStatus === 'offline') return;
+  if (!targetServer || targetServer.serverStatus === 'offline') return;
 
   targetServer.serverStatus = 'offline';
   targetServer.metrics.cpu = 0;
@@ -41,7 +50,12 @@ function stopServer() {
 
 function restartServer() {
   const targetServer = getActiveServer();
-  if (targetServer.serverStatus === 'restarting') return;
+  if (!targetServer || targetServer.serverStatus === 'restarting') return;
+
+  if (appState.credits <= 0) {
+    showToast('Nedostatek kreditů pro restart serveru.', 'error');
+    return;
+  }
 
   targetServer.serverStatus = 'restarting';
   saveState();
@@ -60,9 +74,6 @@ function restartServer() {
   }, 2800);
 }
 
-const CZECH_DAYS = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
-const lastScheduleRun = {};
-
 function checkScheduledRules() {
   const now = new Date();
   const dayLabel = CZECH_DAYS[now.getDay()];
@@ -73,8 +84,7 @@ function checkScheduledRules() {
     if (srv.activeEvent || !Array.isArray(srv.schedules)) return;
 
     srv.schedules.forEach(rule => {
-      if (!rule.enabled) return;
-      if (rule.time !== timeStr || !rule.days.includes(dayLabel)) return;
+      if (!rule.enabled || rule.time !== timeStr || !rule.days.includes(dayLabel)) return;
 
       const runId = `${srv.id}:${rule.id}`;
       if (lastScheduleRun[runId] === minuteKey) return;
@@ -87,9 +97,7 @@ function checkScheduledRules() {
       addLog('SYSTEM', `[BlockHost Scheduler] Pravidlo "${rule.name}" přepnulo profil na ${targetProfile.name}.`, srv);
       saveState();
 
-      if (srv.id === appState.activeServerId) {
-        renderAllViews();
-      }
+      if (srv.id === appState.activeServerId) renderAllViews();
       showToast(`Plánovač (${srv.config.serverName}): profil přepnut na ${targetProfile.name}.`);
     });
   });
@@ -103,31 +111,46 @@ function startSimulationTicker() {
 
     checkScheduledRules();
 
+    let totalPerSecondCost = 0;
+
     appState.servers.forEach(srv => {
       if (srv.serverStatus !== 'online') return;
 
       srv.uptimeSeconds += 1;
 
-      const currentProfile = appState.profiles.find(p => p.id === srv.activeProfileId) || appState.profiles[1];
+      const profile = appState.profiles.find(p => p.id === srv.activeProfileId) || appState.profiles[1];
       const onlineCount = srv.players.filter(p => p.online).length;
 
-      // Realistic CPU calculation
+      // Deduct credits proportionally per second
+      totalPerSecondCost += (Number(profile.price) || 0) / 3600;
+
+      // Simulate realistic CPU, RAM, and TPS fluctuations
       const baseCpu = 15 + (onlineCount * 3.5);
-      const jitter = (Math.random() * 8) - 4;
-      srv.metrics.cpu = Math.max(5, Math.min(99, Math.round(baseCpu + jitter)));
+      srv.metrics.cpu = Math.max(5, Math.min(99, Math.round(baseCpu + (Math.random() * 8 - 4))));
 
-      // Realistic RAM calculation
       const baseRam = 1.8 + (onlineCount * 0.35);
-      const ramJitter = (Math.random() * 0.2) - 0.1;
-      srv.metrics.ramUsed = Math.min(currentProfile.ram * 0.95, Math.max(1.0, baseRam + ramJitter));
+      srv.metrics.ramUsed = Math.min(profile.ram * 0.95, Math.max(1.0, baseRam + (Math.random() * 0.2 - 0.1)));
 
-      // TPS calculation
-      if (srv.metrics.cpu > 90) {
-        srv.metrics.tps = Math.max(16.5, 20.0 - (Math.random() * 2));
-      } else {
-        srv.metrics.tps = Math.min(20.0, 19.85 + (Math.random() * 0.15));
-      }
+      srv.metrics.tps = srv.metrics.cpu > 90
+        ? Math.max(16.5, 20.0 - Math.random() * 2)
+        : Math.min(20.0, 19.85 + Math.random() * 0.15);
     });
+
+    if (totalPerSecondCost > 0) {
+      appState.credits = Math.max(0, Number((appState.credits - totalPerSecondCost).toFixed(5)));
+      if (appState.credits <= 0) {
+        stopAllServersForNoCredits();
+        saveState();
+        renderAllViews();
+        return;
+      }
+    }
+
+    ticksSinceSave += 1;
+    if (ticksSinceSave >= 10) {
+      ticksSinceSave = 0;
+      saveState();
+    }
 
     if (state.serverStatus === 'online') {
       renderHeaderAndMetrics();

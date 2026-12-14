@@ -1,0 +1,42 @@
+<section class="view-section" id="view-backups">
+  <div class="section-header">
+    <div>
+      <h2>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary-bright)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        Zálohování a obnova dat
+      </h2>
+      <div class="section-subtitle">Správa archivů světů a konfigurací s obnovou na jedno kliknutí</div>
+    </div>
+    <button class="btn btn-primary" id="btn-create-backup">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline></svg>
+      Vytvořit zálohu nyní
+    </button>
+  </div>
+
+  <div id="backup-progress-card" class="card backup-progress-card" style="display: none;">
+    <div class="backup-progress-head">
+      <strong class="text-accent">Vytvářím zálohu serveru...</strong>
+      <span id="backup-progress-text">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-bar" id="backup-progress-bar" style="width: 0%;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="schedule-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Název zálohy</th>
+            <th>Datum a čas</th>
+            <th>Velikost</th>
+            <th>Typ</th>
+            <th style="text-align: right;">Akce</th>
+          </tr>
+        </thead>
+        <tbody id="backups-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>

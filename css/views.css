@@ -88,12 +88,252 @@
   margin-bottom: 24px;
 }
 
+.two-col-grid > *,
+.stats-grid > * {
+  min-width: 0;
+}
+
+/* Dashboard Helpers */
+.mini-terminal {
+  height: 220px;
+  font-size: 0.78rem;
+}
+
+.dash-profile-head {
+  margin-bottom: 16px;
+}
+
+.dash-profile-head h3 {
+  font-size: 1.25rem;
+  margin-bottom: 4px;
+}
+
+.dash-profile-head p {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.info-box {
+  background: var(--bg-input);
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.info-row span {
+  color: var(--text-secondary);
+}
+
+.stack-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Config View */
+.config-switches {
+  margin-top: 10px;
+}
+
+.config-preview {
+  background: var(--bg-input);
+  padding: 14px;
+  border-radius: 8px;
+  font-family: 'Consolas', 'Fira Code', monospace;
+  font-size: 0.78rem;
+  height: 360px;
+  overflow: auto;
+  color: #d4d4d8;
+  border: 1px solid var(--border-color);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+/* Event Active Box */
+.event-active-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--bg-input);
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-primary-bright);
+}
+
+.event-active-box h4 {
+  color: var(--accent-primary-bright);
+  font-size: 1.1rem;
+}
+
+.event-active-sub {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.event-active-timer {
+  text-align: right;
+}
+
+.event-countdown {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--accent-amber);
+}
+
+.event-countdown-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Backup Progress */
+.backup-progress-card {
+  margin-bottom: 20px;
+  border-color: var(--accent-primary-bright);
+}
+
+.backup-progress-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+/* Billing & Credit Packages */
+.credit-packages-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.credit-package-card {
+  position: relative;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.credit-package-card:hover {
+  border-color: var(--border-light);
+  transform: translateY(-2px);
+}
+
+.credit-package-card.featured {
+  border-color: var(--accent-primary-bright);
+  background: linear-gradient(180deg, rgba(20, 184, 166, 0.1) 0%, var(--bg-input) 100%);
+}
+
+.credit-package-amount {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.credit-package-bonus {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  min-height: 20px;
+}
+
+.credit-package-price {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin: 6px 0 10px;
+}
+
+.checkout-summary {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkout-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.checkout-row strong {
+  color: var(--text-primary);
+}
+
+.checkout-total {
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.95rem;
+}
+
+/* Empty Server State (New Accounts with 0 Servers) */
+.empty-server-state {
+  max-width: 560px;
+  margin: 48px auto;
+}
+
+.empty-state-card {
+  text-align: center;
+  padding: 40px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.empty-state-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--accent-primary-soft);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: var(--accent-primary-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.empty-state-card h2 {
+  font-size: 1.4rem;
+}
+
+.empty-state-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+
 /* ==========================================================================
    Profiles Section & Cards
    ========================================================================== */
 .profiles-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 20px;
   margin-bottom: 28px;
 }

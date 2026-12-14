@@ -1,40 +1,33 @@
 /**
- * BlockHost - Application Bootstrap, Component Mounting & Event Wiring
+ * BlockHost - Main Panel Bootstrap, Navigation & Event Wiring
  */
 
-function mountComponents() {
-  const sidebarMount = document.getElementById('sidebar-mount');
-  const headerMount = document.getElementById('header-mount');
-  const contentArea = document.getElementById('content-area');
-  const modalsMount = document.getElementById('modals-mount');
+document.addEventListener('DOMContentLoaded', async () => {
+  const user = requireAuth();
+  if (!user) return;
 
-  if (sidebarMount) {
-    sidebarMount.outerHTML = SidebarComponent.template();
+  try {
+    await loadPanelPartials();
+  } catch (err) {
+    console.error(err);
+    const content = document.getElementById('content-area');
+    if (content) {
+      content.innerHTML = `
+        <div class="card" style="max-width: 560px; margin: 60px auto;">
+          <h2 style="margin-bottom: 10px;">Spusťte projekt přes lokální webový server</h2>
+          <p class="muted-paragraph" style="margin-bottom: 12px;">
+            Komponenty aplikace jsou rozděleny do samostatných <code>.html</code> souborů, které prohlížeč z bezpečnostních důvodů (CORS) nenačte přes <code>file://</code>.
+          </p>
+          <p class="muted-paragraph">
+            Otevřete projekt např. přes <strong>VS Code Live Server</strong> nebo příkazem <code>python3 -m http.server 8000</code>.
+          </p>
+        </div>
+      `;
+    }
+    return;
   }
 
-  if (headerMount) {
-    headerMount.outerHTML = HeaderComponent.template();
-  }
-
-  if (contentArea) {
-    contentArea.innerHTML = [
-      DashboardView.template(),
-      ProfilesView.template(),
-      SchedulerView.template(),
-      PlayersView.template(),
-      ConfigView.template(),
-      BackupsView.template(),
-      ConsoleView.template()
-    ].join('\n');
-  }
-
-  if (modalsMount) {
-    modalsMount.innerHTML = ModalsComponent.template();
-  }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  mountComponents();
+  renderUserFooter(user);
   setupNavigation();
   setupEventListeners();
   renderAllViews();
@@ -44,12 +37,20 @@ document.addEventListener('DOMContentLoaded', () => {
   updateRawConfigPreview();
 });
 
+function renderUserFooter(user) {
+  const nameEl = document.getElementById('sidebar-user-name');
+  const avatarEl = document.getElementById('sidebar-user-avatar');
+  if (nameEl) nameEl.textContent = user.name;
+  if (avatarEl) {
+    const initials = user.name.trim().substring(0, 2).toUpperCase();
+    avatarEl.textContent = initials || 'BH';
+  }
+}
+
 function setupNavigation() {
-  const navButtons = document.querySelectorAll('.nav-btn');
-  navButtons.forEach(btn => {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const viewId = btn.getAttribute('data-view');
-      switchView(viewId);
+      switchView(btn.getAttribute('data-view'));
     });
   });
 
@@ -70,16 +71,23 @@ function setupNavigation() {
 }
 
 function switchView(viewId, persist = true) {
-  const validViews = ['dashboard', 'profiles', 'scheduler', 'players', 'config', 'backups', 'console'];
+  const validViews = ['dashboard', 'profiles', 'scheduler', 'players', 'config', 'backups', 'console', 'billing'];
   const targetView = validViews.includes(viewId) ? viewId : 'dashboard';
+  const hasServers = appState.servers.length > 0;
+  const showEmpty = !hasServers && targetView !== 'billing';
 
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-view') === targetView);
   });
 
   document.querySelectorAll('.view-section').forEach(sec => {
-    sec.classList.toggle('active', sec.id === `view-${targetView}`);
+    sec.classList.toggle('active', !showEmpty && sec.id === `view-${targetView}`);
   });
+
+  const emptyEl = document.getElementById('empty-servers-state');
+  if (emptyEl) {
+    emptyEl.style.display = showEmpty ? 'block' : 'none';
+  }
 
   const sidebar = document.getElementById('sidebar');
   if (sidebar) sidebar.classList.remove('open');
@@ -89,9 +97,8 @@ function switchView(viewId, persist = true) {
     saveState();
   }
 
-  if (targetView === 'console') {
-    scrollConsoleToBottom();
-  }
+  if (!showEmpty && targetView === 'console') scrollConsoleToBottom();
+  if (targetView === 'billing') renderBilling();
 }
 
 function closeServerSwitcher() {
@@ -110,36 +117,39 @@ function renderServerSelector() {
   if (countPill) countPill.textContent = appState.servers.length;
 
   list.innerHTML = '';
-  appState.servers.forEach(srv => {
-    const isActive = srv.id === appState.activeServerId;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `server-option ${isActive ? 'active' : ''}`;
-    btn.setAttribute('role', 'option');
-    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-    btn.innerHTML = `
-      <span class="server-option-dot ${srv.serverStatus}"></span>
-      <div class="server-option-info">
-        <div class="server-option-name">${escapeHtml(srv.config.serverName)}</div>
-        <div class="server-option-meta">${escapeHtml(srv.config.core)} · :${srv.config.port}</div>
-      </div>
-      ${isActive ? '<svg class="server-option-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
-    `;
-    btn.addEventListener('click', () => {
-      closeServerSwitcher();
-      if (!isActive) switchServer(srv.id);
+  if (appState.servers.length === 0) {
+    list.innerHTML = '<div style="padding: 12px 10px; font-size: 0.78rem; color: var(--text-muted); text-align: center;">Zatím nemáte žádný server</div>';
+  } else {
+    appState.servers.forEach(srv => {
+      const isActive = srv.id === appState.activeServerId;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `server-option ${isActive ? 'active' : ''}`;
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      btn.innerHTML = `
+        <span class="server-option-dot ${srv.serverStatus}"></span>
+        <div class="server-option-info">
+          <div class="server-option-name">${escapeHtml(srv.config.serverName)}</div>
+          <div class="server-option-meta">${escapeHtml(srv.config.core)} · :${srv.config.port}</div>
+        </div>
+        ${isActive ? '<svg class="server-option-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+      `;
+      btn.addEventListener('click', () => {
+        closeServerSwitcher();
+        if (!isActive) switchServer(srv.id);
+      });
+      list.appendChild(btn);
     });
-    list.appendChild(btn);
-  });
-
-  if (deleteBtn) {
-    deleteBtn.disabled = appState.servers.length <= 1;
   }
+
+  if (deleteBtn) deleteBtn.disabled = appState.servers.length === 0;
 }
 
 function switchServer(serverId) {
   const target = appState.servers.find(s => s.id === serverId);
   if (!target) return;
+
   appState.activeServerId = target.id;
   saveState();
   renderAllViews();
@@ -148,20 +158,17 @@ function switchServer(serverId) {
 }
 
 function deleteCurrentServer() {
-  if (appState.servers.length <= 1) {
-    showToast('Nelze smazat poslední zbývající server.', 'warning');
-    return;
-  }
-
   const current = getActiveServer();
-  const confirmed = confirm(`Opravdu chcete trvale smazat server "${current.config.serverName}"?`);
-  if (!confirmed) return;
+  if (!current) return;
+
+  if (!confirm(`Opravdu chcete trvale smazat server "${current.config.serverName}"?`)) return;
 
   appState.servers = appState.servers.filter(s => s.id !== current.id);
-  appState.activeServerId = appState.servers[0].id;
+  appState.activeServerId = appState.servers.length > 0 ? appState.servers[0].id : null;
   saveState();
   renderAllViews();
   updateRawConfigPreview();
+  switchView(appState.activeView || 'dashboard', false);
   showToast(`Server "${current.config.serverName}" byl smazán.`, 'warning');
 }
 
@@ -174,16 +181,20 @@ function renderAllViews() {
   renderConfigForm();
   renderBackups();
   renderConsoleLogs();
+  renderBilling();
   checkActiveEvent();
 }
 
 function setupEventListeners() {
+  // Logout
+  const logoutBtn = document.getElementById('btn-logout');
+  if (logoutBtn) logoutBtn.addEventListener('click', logoutUser);
+
   // Custom Number Steppers (- / +)
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.stepper-btn');
     if (!btn) return;
-    const stepper = btn.closest('.number-stepper');
-    const input = stepper && stepper.querySelector('input[type="number"]');
+    const input = btn.closest('.number-stepper')?.querySelector('input[type="number"]');
     if (!input) return;
 
     const delta = parseFloat(btn.getAttribute('data-step')) || 1;
@@ -192,14 +203,13 @@ function setupEventListeners() {
     const max = input.max !== '' ? parseFloat(input.max) : Infinity;
     const current = parseFloat(input.value);
     const base = isNaN(current) ? (isFinite(min) ? min : 0) : current;
-    const next = Math.min(max, Math.max(min, base + delta * stepAttr));
 
-    input.value = next;
+    input.value = Math.min(max, Math.max(min, base + delta * stepAttr));
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
 
-  // Custom Server Switcher & Multi-Server Actions
+  // Custom Server Switcher Dropdown
   const switcherWrap = document.getElementById('server-switcher-wrap');
   const switcherTrigger = document.getElementById('server-switcher-trigger');
   if (switcherWrap && switcherTrigger) {
@@ -210,9 +220,7 @@ function setupEventListeners() {
     });
 
     document.addEventListener('click', (e) => {
-      if (!switcherWrap.contains(e.target)) {
-        closeServerSwitcher();
-      }
+      if (!switcherWrap.contains(e.target)) closeServerSwitcher();
     });
 
     document.addEventListener('keydown', (e) => {
@@ -220,75 +228,69 @@ function setupEventListeners() {
     });
   }
 
-  const btnOpenCreateServer = document.getElementById('btn-open-create-server');
-  if (btnOpenCreateServer) {
-    btnOpenCreateServer.addEventListener('click', () => {
-      closeServerSwitcher();
-      document.getElementById('new-server-name').value = '';
-      document.getElementById('new-server-port').value = getNextAvailablePort();
-      openModal('modal-create-server');
-    });
+  // Create / Delete Server
+  function openCreateServerDialog() {
+    closeServerSwitcher();
+    document.getElementById('new-server-name').value = '';
+    document.getElementById('new-server-port').value = getNextAvailablePort();
+    openModal('modal-create-server');
   }
 
-  const btnDeleteServer = document.getElementById('btn-delete-server');
-  if (btnDeleteServer) {
-    btnDeleteServer.addEventListener('click', () => {
-      closeServerSwitcher();
-      deleteCurrentServer();
+  document.getElementById('btn-open-create-server').addEventListener('click', openCreateServerDialog);
+  const emptyCreateBtn = document.getElementById('btn-empty-create-server');
+  if (emptyCreateBtn) emptyCreateBtn.addEventListener('click', openCreateServerDialog);
+
+  document.getElementById('btn-delete-server').addEventListener('click', () => {
+    closeServerSwitcher();
+    deleteCurrentServer();
+  });
+
+  document.getElementById('btn-confirm-create-server').addEventListener('click', () => {
+    const name = document.getElementById('new-server-name').value.trim();
+    const core = document.getElementById('new-server-core').value;
+    const profileId = document.getElementById('new-server-profile').value;
+    const gamemode = document.getElementById('new-server-gamemode').value;
+    const difficulty = document.getElementById('new-server-difficulty').value;
+    const maxPlayers = parseInt(document.getElementById('new-server-max-players').value, 10) || 20;
+    const port = parseInt(document.getElementById('new-server-port').value, 10);
+    let startImmediately = document.getElementById('new-server-autostart').checked;
+
+    if (!name) {
+      showToast('Zadejte prosím název nového serveru.', 'error');
+      return;
+    }
+
+    if (isNaN(port) || port < 1024 || port > 65535) {
+      showToast('Port musí být číslo mezi 1024 a 65535.', 'error');
+      return;
+    }
+
+    const conflict = findServerByPort(port);
+    if (conflict) {
+      showToast(`Port ${port} je již obsazen serverem "${conflict.config.serverName}".`, 'error');
+      return;
+    }
+
+    if (startImmediately && appState.credits <= 0) {
+      startImmediately = false;
+      showToast('Server vytvořen jako OFFLINE (nemáte dostatek kreditů pro spuštění).', 'warning');
+    }
+
+    const newServer = createNewServerObject({
+      name, core, profileId, gamemode, difficulty, maxPlayers, port, startImmediately
     });
-  }
 
-  const btnConfirmCreateServer = document.getElementById('btn-confirm-create-server');
-  if (btnConfirmCreateServer) {
-    btnConfirmCreateServer.addEventListener('click', () => {
-      const name = document.getElementById('new-server-name').value.trim();
-      const core = document.getElementById('new-server-core').value;
-      const profileId = document.getElementById('new-server-profile').value;
-      const gamemode = document.getElementById('new-server-gamemode').value;
-      const difficulty = document.getElementById('new-server-difficulty').value;
-      const maxPlayers = parseInt(document.getElementById('new-server-max-players').value, 10) || 20;
-      const port = parseInt(document.getElementById('new-server-port').value, 10);
-      const startImmediately = document.getElementById('new-server-autostart').checked;
+    appState.servers.push(newServer);
+    appState.activeServerId = newServer.id;
+    saveState();
+    closeModal('modal-create-server');
+    renderAllViews();
+    updateRawConfigPreview();
+    switchView('dashboard');
+    showToast(`Nový server "${name}" byl úspěšně vytvořen!`);
+  });
 
-      if (!name) {
-        showToast('Zadejte prosím název nového serveru.', 'error');
-        return;
-      }
-
-      if (isNaN(port) || port < 1024 || port > 65535) {
-        showToast('Port musí být číslo mezi 1024 a 65535.', 'error');
-        return;
-      }
-
-      const conflictingServer = findServerByPort(port);
-      if (conflictingServer) {
-        showToast(`Port ${port} je již obsazen serverem "${conflictingServer.config.serverName}". Zvolte jiný port.`, 'error');
-        return;
-      }
-
-      const newServer = createNewServerObject({
-        name,
-        core,
-        profileId,
-        gamemode,
-        difficulty,
-        maxPlayers,
-        port,
-        startImmediately
-      });
-
-      appState.servers.push(newServer);
-      appState.activeServerId = newServer.id;
-      saveState();
-      closeModal('modal-create-server');
-      renderAllViews();
-      updateRawConfigPreview();
-      switchView('dashboard');
-      showToast(`Nový server "${name}" byl úspěšně vytvořen!`);
-    });
-  }
-
-  // Top control buttons
+  // Power & Refresh Buttons
   document.getElementById('btn-start').addEventListener('click', startServer);
   document.getElementById('btn-stop').addEventListener('click', stopServer);
   document.getElementById('btn-restart').addEventListener('click', restartServer);
@@ -297,17 +299,20 @@ function setupEventListeners() {
     showToast('Data byla aktualizována.');
   });
 
-  // End active event button
+  // Billing Actions
+  document.getElementById('btn-confirm-buy-credits').addEventListener('click', confirmBuyCredits);
+  document.getElementById('btn-simulate-hour').addEventListener('click', simulateOneHourBilling);
+
+  // End Active Event
   document.getElementById('btn-end-event').addEventListener('click', () => {
-    if (state.activeEvent) {
-      const orig = state.activeEvent.originalProfileId;
-      state.activeEvent = null;
-      activateProfile(orig, false);
-      showToast('Herní event byl předčasně ukončen.', 'warning');
-    }
+    if (!state.activeEvent) return;
+    const orig = state.activeEvent.originalProfileId;
+    state.activeEvent = null;
+    activateProfile(orig, false);
+    showToast('Herní event byl předčasně ukončen.', 'warning');
   });
 
-  // Save Config Button
+  // Save Config
   document.getElementById('btn-save-config').addEventListener('click', () => {
     const newPort = parseInt(document.getElementById('cfg-port').value, 10);
     if (isNaN(newPort) || newPort < 1024 || newPort > 65535) {
@@ -315,9 +320,9 @@ function setupEventListeners() {
       return;
     }
 
-    const conflictingServer = findServerByPort(newPort, getActiveServer().id);
-    if (conflictingServer) {
-      showToast(`Port ${newPort} je již obsazen serverem "${conflictingServer.config.serverName}". Zvolte jiný port.`, 'error');
+    const conflict = findServerByPort(newPort, getActiveServer().id);
+    if (conflict) {
+      showToast(`Port ${newPort} je již obsazen serverem "${conflict.config.serverName}".`, 'error');
       return;
     }
 
@@ -339,7 +344,7 @@ function setupEventListeners() {
     showToast('Konfigurace server.properties byla uložena!');
   });
 
-  // Dynamic preview update while typing in config
+  // Live Config Preview
   const configFieldMap = {
     'cfg-motd': 'motd',
     'cfg-name': 'serverName',
@@ -354,27 +359,24 @@ function setupEventListeners() {
 
   Object.entries(configFieldMap).forEach(([id, key]) => {
     const el = document.getElementById(id);
-    if (el) {
-      el.addEventListener('input', () => {
-        if (key === 'port') {
-          const parsedPort = parseInt(el.value, 10);
-          if (isNaN(parsedPort) || findServerByPort(parsedPort, getActiveServer().id)) {
-            return;
-          }
-          state.config.port = parsedPort;
-        } else {
-          state.config[key] = el.type === 'checkbox' ? el.checked : el.value;
-        }
-        updateRawConfigPreview();
-      });
-    }
+    if (!el) return;
+    el.addEventListener('input', () => {
+      if (key === 'port') {
+        const parsedPort = parseInt(el.value, 10);
+        if (isNaN(parsedPort) || findServerByPort(parsedPort, getActiveServer().id)) return;
+        state.config.port = parsedPort;
+      } else {
+        state.config[key] = el.type === 'checkbox' ? el.checked : el.value;
+      }
+      updateRawConfigPreview();
+    });
   });
 
-  // Backup buttons
+  // Backups
   document.getElementById('btn-create-backup').addEventListener('click', createBackup);
   document.getElementById('btn-confirm-restore').addEventListener('click', executeRestoreBackup);
 
-  // Terminal Console Form
+  // Console Form
   const consoleForm = document.getElementById('console-form');
   const consoleInput = document.getElementById('console-input');
   if (consoleForm && consoleInput) {
@@ -386,32 +388,24 @@ function setupEventListeners() {
     });
   }
 
-  // Launch Event Modal submit
+  // Launch Event Modal
   document.getElementById('btn-confirm-launch-event').addEventListener('click', () => {
     const name = document.getElementById('event-input-name').value.trim() || 'Komunitní Turnaj';
     const profileId = document.getElementById('event-select-profile').value;
     const durationMins = parseInt(document.getElementById('event-duration').value, 10) || 60;
-
     const endsAt = Date.now() + (durationMins * 60 * 1000);
     const originalProfileId = state.activeEvent ? state.activeEvent.originalProfileId : state.activeProfileId;
 
-    state.activeEvent = {
-      name,
-      profileId,
-      endsAt,
-      durationMins,
-      originalProfileId
-    };
-
+    state.activeEvent = { name, profileId, endsAt, durationMins, originalProfileId };
     activateProfile(profileId, true);
     saveState();
     closeModal('modal-event');
     renderAllViews();
-    addLog('SYSTEM', `[BlockHost Event] Spuštěn event "${name}" na dobu ${durationMins} minut. Dočasný profil: ${profileId}`);
-    showToast(`Herní event "${name}" byl úspěšně spuštěn!`);
+    addLog('SYSTEM', `[BlockHost Event] Spuštěn event "${name}" na dobu ${durationMins} minut.`);
+    showToast(`Herní event "${name}" byl spuštěn!`);
   });
 
-  // Add Schedule Rule Modal submit
+  // Add Schedule Rule Modal
   document.getElementById('btn-save-schedule').addEventListener('click', () => {
     const name = document.getElementById('sch-rule-name').value.trim();
     const targetProfileId = document.getElementById('sch-rule-profile').value;
@@ -438,10 +432,10 @@ function setupEventListeners() {
     showToast(`Pravidlo plánovače "${name}" bylo přidáno!`);
   });
 
-  // Add Player Modal submit
+  // Add Player Modal
   const addActionSelect = document.getElementById('player-add-action');
   const banReasonGroup = document.getElementById('ban-reason-group');
-  if (addActionSelect) {
+  if (addActionSelect && banReasonGroup) {
     addActionSelect.addEventListener('change', () => {
       banReasonGroup.style.display = addActionSelect.value === 'ban' ? 'block' : 'none';
     });
@@ -474,7 +468,7 @@ function setupEventListeners() {
         showToast('Server musí být online pro simulaci připojení hráče.', 'error');
         return;
       }
-      let existing = state.players.find(p => p.name.toLowerCase() === nick.toLowerCase());
+      const existing = state.players.find(p => p.name.toLowerCase() === nick.toLowerCase());
       if (existing) {
         existing.online = true;
       } else {
@@ -487,7 +481,7 @@ function setupEventListeners() {
           online: true
         });
       }
-      addLog('INFO', `[Server] ${nick}[/192.168.1.55:54321] logged in with entity id ${Math.floor(100 + Math.random() * 900)}`);
+      addLog('INFO', `[Server] ${nick} logged in`);
       showToast(`Hráč ${nick} se připojil na server.`);
     }
 

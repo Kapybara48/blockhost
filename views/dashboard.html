@@ -1,0 +1,128 @@
+<section class="view-section active" id="view-dashboard">
+  <div class="section-header">
+    <div>
+      <h2>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary-bright)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        Přehled serveru
+      </h2>
+      <div class="section-subtitle">Real-time telemetrie a rychlé ovládání herního serveru</div>
+    </div>
+    <button class="btn btn-secondary btn-sm" id="btn-quick-refresh">Obnovit data</button>
+  </div>
+
+  <!-- 4 Key Stat Metric Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card-header">
+        <span class="stat-card-title">Vytížení CPU</span>
+        <div class="stat-card-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+        </div>
+      </div>
+      <div class="stat-value" id="stat-cpu">24%</div>
+      <div class="progress-track">
+        <div class="progress-bar" id="bar-cpu" style="width: 24%;"></div>
+      </div>
+      <div class="stat-footer">
+        <span id="stat-vcpu-count">2 vCPU dedikováno</span>
+        <span>Max: 100%</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-header">
+        <span class="stat-card-title">Operační paměť (RAM)</span>
+        <div class="stat-card-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 19v-3M10 19v-3M14 19v-3M18 19v-3M6 8V5M10 8V5M14 8V5M18 8V5M3 8h18v8H3z"></path></svg>
+        </div>
+      </div>
+      <div class="stat-value" id="stat-ram">3.2 / 6 GB</div>
+      <div class="progress-track">
+        <div class="progress-bar" id="bar-ram" style="width: 53%;"></div>
+      </div>
+      <div class="stat-footer">
+        <span id="stat-ram-percent">53% využito</span>
+        <span id="stat-ram-profile">Profil: Standard</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-header">
+        <span class="stat-card-title">Online Hráči</span>
+        <div class="stat-card-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+        </div>
+      </div>
+      <div class="stat-value" id="stat-players">4 / 40</div>
+      <div class="progress-track">
+        <div class="progress-bar" id="bar-players" style="width: 10%;"></div>
+      </div>
+      <div class="stat-footer">
+        <span id="stat-whitelist-status">Whitelist: Aktivní</span>
+        <span id="stat-players-detail">4 online</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-header">
+        <span class="stat-card-title">Kvalita běhu (TPS)</span>
+        <div class="stat-card-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        </div>
+      </div>
+      <div class="stat-value" id="stat-tps">20.0</div>
+      <div class="progress-track">
+        <div class="progress-bar" id="bar-tps" style="width: 100%;"></div>
+      </div>
+      <div class="stat-footer">
+        <span>Cíl: 20.0 TPS</span>
+        <span id="stat-tps-status" style="color: var(--accent-green);">Stabilní</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 Column Layout: Quick Console & Active Profile / Credits Overview -->
+  <div class="two-col-grid">
+    <div class="card">
+      <div class="card-title">
+        <span>Rychlý náhled konzole</span>
+        <button class="btn btn-secondary btn-sm" onclick="switchView('console')">Přejít do plné konzole</button>
+      </div>
+      <div class="terminal-logs mini-terminal" id="dashboard-mini-logs"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Aktivní profil &amp; Kredity</span>
+        <button class="btn btn-secondary btn-sm" onclick="switchView('profiles')">Změnit profil</button>
+      </div>
+      <div class="dash-profile-head">
+        <h3 id="dash-profile-name">Standard Community</h3>
+        <p id="dash-profile-desc">Optimální profil pro běžné hraní s kamarády a pluginy.</p>
+      </div>
+      <div class="info-box">
+        <div class="info-row">
+          <span>Spotřeba serveru:</span>
+          <strong id="dash-hourly-rate" class="text-accent">0,65 kr / hod</strong>
+        </div>
+        <div class="info-row">
+          <span>Zůstatek na účtu:</span>
+          <strong id="dash-credit-balance">250,00 kr</strong>
+        </div>
+        <div class="info-row">
+          <span>Odhad provozu:</span>
+          <strong id="dash-monthly-cost">~384 hodin</strong>
+        </div>
+      </div>
+      <div class="stack-actions">
+        <button class="btn btn-secondary btn-block" onclick="openModal('modal-event')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          Spustit dočasný event (Boost)
+        </button>
+        <button class="btn btn-primary btn-block" onclick="switchView('billing')">
+          Dobít kredity
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

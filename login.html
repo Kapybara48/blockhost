@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Přihlášení – BlockHost Cloud</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/variables.css?v=7">
+  <link rel="stylesheet" href="css/components.css?v=7">
+  <link rel="stylesheet" href="css/pages.css?v=7">
+  <link rel="stylesheet" href="css/responsive.css?v=7">
+</head>
+<body class="public-body auth-body">
+
+  <main class="auth-wrapper">
+    <a href="index.html" class="brand-inline auth-brand">
+      <div class="brand-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>BlockHost</h1>
+        <span>Cloud Game Hosting</span>
+      </div>
+    </a>
+
+    <div class="card auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="auth-tab-login">Přihlášení</button>
+        <button type="button" class="auth-tab" id="auth-tab-register">Registrace</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="form-login" class="auth-form">
+        <div class="form-group">
+          <label class="form-label" for="login-email">E-mailová adresa</label>
+          <input type="email" class="form-control" id="login-email" value="demo@blockhost.cz" placeholder="vas@email.cz" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Heslo</label>
+          <input type="password" class="form-control" id="login-password" value="blockhost123" placeholder="••••••••" required>
+        </div>
+        <label class="switch-label" style="margin-bottom: 18px;">
+          <span>Zůstat přihlášen</span>
+          <input type="checkbox" id="login-remember" checked>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Přihlásit se do panelu</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="form-register" class="auth-form" style="display: none;">
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Uživatelské jméno</label>
+          <input type="text" class="form-control" id="reg-name" placeholder="např. AlexCZ" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">E-mailová adresa</label>
+          <input type="email" class="form-control" id="reg-email" placeholder="vas@email.cz" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Heslo (min. 6 znaků)</label>
+          <input type="password" class="form-control" id="reg-password" placeholder="Vytvořte heslo" minlength="6" required>
+        </div>
+        <div class="auth-bonus-box">
+          Nové účty získávají <strong>150 kreditů zdarma</strong> na vyzkoušení libovolného serveru.
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Vytvořit účet a přejít do panelu</button>
+      </form>
+
+      <div class="auth-footer">
+        <a href="index.html">← Zpět na úvodní stránku</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/utils.js?v=7"></script>
+  <script src="js/auth.js?v=7"></script>
+  <script src="js/login.js?v=7"></script>
+</body>
+</html>

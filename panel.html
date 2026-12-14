@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klientský panel – BlockHost Cloud</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Modular Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css?v=10">
+  <link rel="stylesheet" href="css/layout.css?v=10">
+  <link rel="stylesheet" href="css/components.css?v=10">
+  <link rel="stylesheet" href="css/views.css?v=10">
+  <link rel="stylesheet" href="css/responsive.css?v=10">
+</head>
+<body>
+
+  <!-- Sidebar Partial Mount -->
+  <div id="sidebar-mount"></div>
+
+  <!-- Main Content Wrapper -->
+  <div class="main-wrapper">
+    <!-- Header & Event Banner Partial Mount -->
+    <div id="header-mount"></div>
+
+    <!-- Views Partial Mount -->
+    <main class="content-area" id="content-area"></main>
+  </div>
+
+  <!-- Modals Partial Mount -->
+  <div id="modals-mount"></div>
+
+  <!-- Floating Toast Notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Core Modules -->
+  <script src="js/utils.js?v=10"></script>
+  <script src="js/auth.js?v=10"></script>
+  <script src="js/state.js?v=10"></script>
+  <script src="js/loader.js?v=10"></script>
+
+  <!-- View Controllers -->
+  <script src="js/views/dashboard.js?v=10"></script>
+  <script src="js/views/profiles.js?v=10"></script>
+  <script src="js/views/scheduler.js?v=10"></script>
+  <script src="js/views/players.js?v=10"></script>
+  <script src="js/views/config.js?v=10"></script>
+  <script src="js/views/backups.js?v=10"></script>
+  <script src="js/views/console.js?v=10"></script>
+  <script src="js/views/billing.js?v=10"></script>
+
+  <!-- Simulation & App Bootstrap -->
+  <script src="js/simulation.js?v=10"></script>
+  <script src="js/main.js?v=10"></script>
+</body>
+</html>

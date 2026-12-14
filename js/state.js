@@ -1,7 +1,9 @@
 /**
  * BlockHost - Multi-Server Application State & Persistence
  */
-const STORAGE_KEY = 'blockhost_state_v2';
+const STORAGE_KEY = 'blockhost_state_v4';
+const LEGACY_V3_KEY = 'blockhost_state_v3';
+const LEGACY_V2_KEY = 'blockhost_state_v2';
 const LEGACY_STORAGE_KEY = 'blockhost_state_v1';
 
 const DEFAULT_PROFILES = [
@@ -167,29 +169,64 @@ function createNewServerObject({ name, core, profileId, gamemode, difficulty, ma
 }
 
 function createDefaultAppState() {
-  const primary = createDefaultPrimaryServer();
+  const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+  const isDemo = !user || user.email.toLowerCase() === 'demo@blockhost.cz';
+  const startingCredits = isDemo ? 250 : 150;
+  const today = new Date().toISOString().replace('T', ' ').substring(0, 16);
+
+  // Only the default demo account starts with a pre-configured server
+  const servers = isDemo ? [createDefaultPrimaryServer()] : [];
+
   return {
-    activeServerId: primary.id,
+    activeServerId: servers.length > 0 ? servers[0].id : null,
     activeView: 'dashboard',
     activePlayerTab: 'online',
+    credits: startingCredits,
+    transactions: [
+      {
+        id: 'tx-welcome',
+        date: today,
+        description: isDemo ? 'Dobití kreditů (Platební karta, 250 Kč)' : 'Uvítací bonus za registraci',
+        type: 'Dobití',
+        amount: startingCredits
+      }
+    ],
     profiles: JSON.parse(JSON.stringify(DEFAULT_PROFILES)),
-    servers: [primary]
+    servers
   };
+}
+
+function getUserStorageKey() {
+  const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+  if (user && user.email) {
+    return `${STORAGE_KEY}_${user.email.toLowerCase()}`;
+  }
+  return STORAGE_KEY;
 }
 
 function loadAppState() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+    const isDemo = !user || user.email.toLowerCase() === 'demo@blockhost.cz';
+    const userKey = getUserStorageKey();
+
+    let saved = localStorage.getItem(userKey);
+
+    // One-time migration for the demo account only
+    if (!saved && isDemo) {
+      saved = localStorage.getItem(`${LEGACY_V3_KEY}_demo@blockhost.cz`)
+        || localStorage.getItem(`${LEGACY_V2_KEY}_demo@blockhost.cz`)
+        || localStorage.getItem(LEGACY_V2_KEY);
+    }
+
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (parsed && Array.isArray(parsed.servers) && parsed.servers.length > 0) {
-        // Recover any server left stuck in 'restarting' from a previous session
+      if (parsed && Array.isArray(parsed.servers)) {
         parsed.servers.forEach(srv => {
           if (srv.serverStatus === 'restarting') {
             srv.serverStatus = 'online';
           }
         });
-        // Migrate old unrealistic default prices (19, 49, 89, 149) to realistic hourly rates
         if (Array.isArray(parsed.profiles)) {
           const legacyPrices = { eco: 19, standard: 49, pro: 89, ultra: 149 };
           parsed.profiles.forEach(p => {
@@ -206,21 +243,23 @@ function loadAppState() {
       }
     }
 
-    // Migrate legacy v1 single-server state if present
-    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (legacy) {
-      const oldState = JSON.parse(legacy);
-      const { profiles, ...serverFields } = oldState;
-      const migratedServer = {
-        ...createDefaultPrimaryServer(),
-        ...serverFields,
-        id: 'srv-default'
-      };
-      return {
-        activeServerId: migratedServer.id,
-        profiles: Array.isArray(profiles) && profiles.length ? profiles : JSON.parse(JSON.stringify(DEFAULT_PROFILES)),
-        servers: [migratedServer]
-      };
+    if (isDemo) {
+      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy) {
+        const oldState = JSON.parse(legacy);
+        const { profiles, ...serverFields } = oldState;
+        const migratedServer = {
+          ...createDefaultPrimaryServer(),
+          ...serverFields,
+          id: 'srv-default'
+        };
+        return {
+          ...createDefaultAppState(),
+          activeServerId: migratedServer.id,
+          profiles: Array.isArray(profiles) && profiles.length ? profiles : JSON.parse(JSON.stringify(DEFAULT_PROFILES)),
+          servers: [migratedServer]
+        };
+      }
     }
   } catch (e) {
     console.error('Chyba při načítání stavu z localStorage:', e);
@@ -231,6 +270,10 @@ function loadAppState() {
 const appState = loadAppState();
 
 function getActiveServer() {
+  if (!appState.servers || appState.servers.length === 0) {
+    appState.activeServerId = null;
+    return null;
+  }
   let srv = appState.servers.find(s => s.id === appState.activeServerId);
   if (!srv) {
     srv = appState.servers[0];
@@ -255,25 +298,27 @@ function findServerByPort(port, excludeServerId = null) {
   ) || null;
 }
 
-// Proxy exposing active server fields + shared profiles seamlessly to all views
+// Proxy exposing active server fields + shared profiles seamlessly to views
 const state = new Proxy({}, {
   get(_, prop) {
     if (prop === 'profiles') return appState.profiles;
-    return getActiveServer()[prop];
+    const srv = getActiveServer();
+    return srv ? srv[prop] : undefined;
   },
   set(_, prop, value) {
     if (prop === 'profiles') {
       appState.profiles = value;
       return true;
     }
-    getActiveServer()[prop] = value;
+    const srv = getActiveServer();
+    if (srv) srv[prop] = value;
     return true;
   }
 });
 
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    localStorage.setItem(getUserStorageKey(), JSON.stringify(appState));
   } catch (e) {
     console.error('Chyba při ukládání stavu:', e);
   }

@@ -21,6 +21,8 @@
   align-items: center;
   gap: 12px;
   border-bottom: 1px solid var(--border-color);
+  text-decoration: none;
+  color: inherit;
 }
 
 .brand-icon {
@@ -306,32 +308,111 @@
   padding: 2px 7px;
   border-radius: 10px;
   color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-badge-credits {
+  color: var(--accent-primary-bright);
+  border-color: rgba(45, 212, 191, 0.35);
+  background: var(--accent-primary-soft);
 }
 
 .sidebar-footer {
-  padding: 16px;
+  padding: 14px 16px;
   border-top: 1px solid var(--border-color);
-  font-size: 0.75rem;
-  color: var(--text-muted);
+}
+
+.sidebar-user-card {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 10px;
 }
 
-.sidebar-footer a {
-  color: var(--text-secondary);
-  text-decoration: none;
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--accent-primary-soft);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: var(--accent-primary-bright);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.sidebar-doc-link {
+.user-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-region {
+  font-size: 0.72rem;
+  color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 2px;
 }
 
-.sidebar-footer a:hover {
-  text-decoration: underline;
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.icon-btn:hover {
+  color: var(--accent-red);
+  border-color: rgba(220, 38, 38, 0.45);
+  background: rgba(220, 38, 38, 0.12);
+}
+
+/* Header Credit Balance Pill */
+.credit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--accent-primary-soft);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: var(--accent-primary-bright);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.credit-pill:hover {
+  background: rgba(20, 184, 166, 0.22);
+  border-color: var(--accent-primary-bright);
+}
+
+.credit-pill.low {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(220, 38, 38, 0.4);
+  color: #f87171;
 }
 
 /* ==========================================================================

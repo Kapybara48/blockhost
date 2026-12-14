@@ -1,0 +1,37 @@
+<section class="view-section" id="view-console">
+  <div class="section-header">
+    <div>
+      <h2>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary-bright)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        Interaktivní webová konzole (RCON)
+      </h2>
+      <div class="section-subtitle">Přímé řízení herního procesu a diagnostika v reálném čase</div>
+    </div>
+    <div class="action-group">
+      <button class="btn btn-secondary btn-sm" onclick="sendConsoleCommand('help')">help</button>
+      <button class="btn btn-secondary btn-sm" onclick="sendConsoleCommand('tps')">tps</button>
+      <button class="btn btn-secondary btn-sm" onclick="sendConsoleCommand('list')">list</button>
+      <button class="btn btn-secondary btn-sm" onclick="clearConsole()">Vymazat konzoli</button>
+    </div>
+  </div>
+
+  <div class="terminal-window">
+    <div class="terminal-header">
+      <div class="terminal-controls">
+        <span class="terminal-dot" style="background-color: var(--accent-red);"></span>
+        <span class="terminal-dot" style="background-color: var(--accent-amber);"></span>
+        <span class="terminal-dot" style="background-color: var(--accent-primary-bright);"></span>
+      </div>
+      <span>blockhost-server-console (UTF-8)</span>
+      <span id="console-status-indicator" class="title-with-icon" style="color: var(--accent-green);">
+        <span class="inline-dot"></span> Připojeno (RCON)
+      </span>
+    </div>
+    <div class="terminal-logs" id="terminal-logs-container"></div>
+    <form class="terminal-input-bar" id="console-form">
+      <span class="terminal-prompt">&gt;</span>
+      <input type="text" class="terminal-input" id="console-input" placeholder="Zadejte příkaz (např. 'say Ahoj', 'help', 'tps', 'backup')..." autocomplete="off">
+      <button type="submit" class="btn btn-primary btn-sm">Odeslat</button>
+    </form>
+  </div>
+</section>
